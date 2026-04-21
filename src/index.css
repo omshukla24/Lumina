@@ -1,0 +1,289 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    @apply h-full;
+    transition: background-color 0.6s ease, color 0.6s ease;
+  }
+  body, #root {
+    @apply h-full w-full m-0 p-0 font-sans;
+    overflow-x: hidden;
+  }
+  /* Light mode defaults */
+  body {
+    background-color: #FCFCFC;
+    color: #1A1A1A;
+  }
+  /* Dark mode */
+  .dark body {
+    background-color: #0D0D0D;
+    color: #E8E8E8;
+  }
+}
+
+@layer components {
+  /* ─────────────────────────────────────────────
+     GLASSMORPHISM SYSTEM
+     ───────────────────────────────────────────── */
+
+  .glass-card {
+    @apply rounded-xl;
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    background: rgba(255, 255, 255, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow:
+      0 8px 32px rgba(0, 0, 0, 0.04),
+      inset 0 1px 0 rgba(255, 255, 255, 0.6),    /* top specular highlight */
+      inset 0 -1px 0 rgba(0, 0, 0, 0.02);         /* bottom shadow line */
+    position: relative;
+    overflow: hidden;
+    animation: rayPulse 8s infinite ease-in-out;
+  }
+
+  /* Ray-traced light reflection on glass card top edge */
+  .glass-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 10%;
+    right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.8) 30%, rgba(255,255,255,0.9) 50%, rgba(255,255,255,0.8) 70%, transparent);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Diagonal light sweep (simulated ray trace) */
+  .glass-card::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(
+      115deg,
+      transparent 40%,
+      rgba(255, 255, 255, 0.06) 42%,
+      rgba(255, 255, 255, 0.12) 44%,
+      rgba(255, 255, 255, 0.06) 46%,
+      transparent 48%
+    );
+    pointer-events: none;
+    z-index: 1;
+    transition: transform 0.6s ease;
+  }
+
+  .glass-card:hover::after {
+    transform: translateX(15%) translateY(10%);
+  }
+
+  /* Dark mode glassmorphism */
+  .dark .glass-card {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow:
+      0 8px 40px rgba(0, 0, 0, 0.4),
+      0 1px 3px rgba(0, 0, 0, 0.3),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06),    /* specular edge */
+      inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+  }
+
+  .dark .glass-card::before {
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12) 30%, rgba(255,255,255,0.16) 50%, rgba(255,255,255,0.12) 70%, transparent);
+  }
+
+  .dark .glass-card::after {
+    background: linear-gradient(
+      115deg,
+      transparent 40%,
+      rgba(255, 255, 255, 0.03) 42%,
+      rgba(255, 255, 255, 0.06) 44%,
+      rgba(255, 255, 255, 0.03) 46%,
+      transparent 48%
+    );
+  }
+
+  /* ─────────────────────────────────────────────
+     PAGE PADDING
+     ───────────────────────────────────────────── */
+  .page-padding {
+    @apply p-8 md:p-12 lg:p-16;
+  }
+  
+  /* ─────────────────────────────────────────────
+     3D TILT CARD SYSTEM (ray-traced depth)
+     ───────────────────────────────────────────── */
+  .statCard {
+    transform-style: preserve-3d;
+    perspective: 1200px;
+    backdrop-filter: blur(24px) saturate(200%);
+    -webkit-backdrop-filter: blur(24px) saturate(200%);
+    transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.5s ease;
+  }
+
+  /* Caustic light refraction on stat cards */
+  .statCard::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 8%;
+    right: 8%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(212,175,55,0.3) 25%, rgba(255,255,255,0.6) 50%, rgba(212,175,55,0.3) 75%, transparent);
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .dark .statCard::before {
+    background: linear-gradient(90deg, transparent, rgba(212,175,55,0.15) 25%, rgba(255,255,255,0.2) 50%, rgba(212,175,55,0.15) 75%, transparent);
+  }
+
+  /* ─────────────────────────────────────────────
+     PLASMA ORB / ENERGY GLOWS
+     ───────────────────────────────────────────── */
+  .energyGlow {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(25px);
+    transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+    z-index: 0;
+    mix-blend-mode: screen;
+  }
+  .group:hover .energyGlow {
+    transform: scale(1.3);
+    opacity: 0.9;
+    filter: blur(30px);
+  }
+
+  /* ─────────────────────────────────────────────
+     GLASS SIDEBAR
+     ───────────────────────────────────────────── */
+  .glass-sidebar {
+    backdrop-filter: blur(40px) saturate(200%);
+    -webkit-backdrop-filter: blur(40px) saturate(200%);
+    background: rgba(255, 255, 255, 0.08);
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    position: relative;
+  }
+
+  .glass-sidebar::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 1px;
+    height: 100%;
+    background: linear-gradient(180deg, rgba(212,175,55,0.2) 0%, transparent 30%, transparent 70%, rgba(212,175,55,0.1) 100%);
+    pointer-events: none;
+  }
+
+  /* Light mode sidebar glass */
+  .glass-sidebar-light {
+    backdrop-filter: blur(40px) saturate(180%);
+    -webkit-backdrop-filter: blur(40px) saturate(180%);
+    background: rgba(255, 255, 255, 0.6);
+    border-right: 1px solid rgba(0, 0, 0, 0.04);
+    position: relative;
+  }
+
+  .glass-sidebar-light::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 1px;
+    height: 100%;
+    background: linear-gradient(180deg, rgba(212,175,55,0.15) 0%, transparent 40%, transparent 60%, rgba(212,175,55,0.08) 100%);
+    pointer-events: none;
+  }
+
+  /* ─────────────────────────────────────────────
+     AMBIENT RAY-TRACED BACKGROUND
+     ───────────────────────────────────────────── */
+  .ray-bg {
+    position: relative;
+  }
+
+  .ray-bg::before {
+    content: '';
+    position: absolute;
+    top: -20%;
+    right: -10%;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(212,175,55,0.06) 0%, transparent 65%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .ray-bg::after {
+    content: '';
+    position: absolute;
+    bottom: -10%;
+    left: -5%;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(159,141,235,0.04) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .dark .ray-bg::before {
+    background: radial-gradient(circle, rgba(212,175,55,0.04) 0%, transparent 65%);
+  }
+
+  .dark .ray-bg::after {
+    background: radial-gradient(circle, rgba(159,141,235,0.03) 0%, transparent 60%);
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(212, 175, 55, 0.15);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 175, 55, 0.35);
+}
+
+/* Smooth page transitions */
+.page-enter {
+  opacity: 0;
+  transform: translateY(20px);
+}
+.page-enter-active {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+/* ─────────────────────────────────────────────
+   GLOBAL LIGHT REFLECTION ANIMATION
+   ───────────────────────────────────────────── */
+@keyframes shimmer {
+  0% { transform: translateX(-100%) rotate(15deg); }
+  100% { transform: translateX(200%) rotate(15deg); }
+}
+
+@keyframes caustic {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.05); }
+}
+
+@keyframes rayPulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.7; }
+}

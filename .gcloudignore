@@ -1,0 +1,14 @@
+.git
+node_modules
+src
+.env
+*.ts
+*.tsx
+tsconfig*.json
+vite.config.ts
+tailwind.config.js
+postcss.config.js
+eslint.config.js
+package-lock.json
+package.json
+README.md
